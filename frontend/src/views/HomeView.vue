@@ -11,10 +11,10 @@ import Contact from '@/components/Contact.vue';
 <Navbar /> 
 <main> 
 <Hero /> 
-<div v-animate-on-scroll><Education /></div> 
-<div v-animate-on-scroll><Skills /></div> 
-<div v-animate-on-scroll><Projects /></div> 
-<div v-animate-on-scroll><Contact /></div> 
+<Education /> 
+<Skills /> 
+<Projects /> 
+<Contact /> 
 </main> 
 </div> 
 </template>

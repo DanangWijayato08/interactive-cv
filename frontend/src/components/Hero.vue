@@ -1,17 +1,38 @@
 <script setup>
-import { ref, onMounted } from 'vue'
-import myPhoto from '/fotoku.jpg'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
+import axios from 'axios'
+import myPhotoFallback from '/fotoku.jpg'
 
 // Dynamic subtitle
 const titles = ['Frontend Developer', 'UI/UX Enthusiast', 'Web Designer', 'Backend Developer']
 const currentTitle = ref(titles[0])
 let titleIndex = 0
+let intervalId = null
 
-onMounted(() => {
-  setInterval(() => {
+const profileImage = ref(myPhotoFallback)
+
+const API_URL = import.meta.env.PROD
+  ? '/api/profile'
+  : 'http://localhost:3000/api/profile'
+
+onMounted(async () => {
+  intervalId = setInterval(() => {
     titleIndex = (titleIndex + 1) % titles.length
     currentTitle.value = titles[titleIndex]
   }, 2500)
+
+  try {
+    const response = await axios.get(API_URL)
+    if (response.data && response.data.image) {
+      profileImage.value = response.data.image
+    }
+  } catch (error) {
+    console.error('Gagal mengambil data profil:', error)
+  }
+})
+
+onBeforeUnmount(() => {
+  if (intervalId) clearInterval(intervalId)
 })
 
 function scrollToSection(id) {
@@ -27,7 +48,7 @@ function scrollToSection(id) {
 <template>
   <section
     id="profil"
-    class="relative overflow-hidden py-24 md:py-32 transition-colors duration-500
+    class="relative overflow-hidden py-24 md:py-32 transition-colors duration-500 scroll-mt-20
            bg-gradient-to-br from-white via-blue-50 to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900"
   >
     <!-- Blob Background -->
@@ -68,7 +89,7 @@ function scrollToSection(id) {
           <button
             @click="scrollToSection('kontak')"
             class="bg-blue-600 dark:bg-blue-500 text-white dark:text-gray-100 font-medium py-3 px-6 rounded-xl
-                   hover:bg-blue-700 dark:hover:bg-blue-600 transition-all duration-300 shadow-md hover:shadow-lg animate-pulse-glow"
+                   hover:bg-blue-700 dark:hover:bg-blue-600 transition-all duration-300 shadow-md hover:shadow-lg hover:shadow-blue-500/30"
           >
             📩 Hubungi Saya
           </button>
@@ -91,7 +112,7 @@ function scrollToSection(id) {
         <div class="relative group">
           <img
             loading="lazy"
-            :src="myPhoto"
+            :src="profileImage"
             alt="Foto Danang"
             class="w-72 h-72 sm:w-80 sm:h-80 rounded-full object-cover shadow-xl ring-4 ring-white dark:ring-gray-700
                    transform group-hover:scale-105 transition duration-500 ease-in-out"

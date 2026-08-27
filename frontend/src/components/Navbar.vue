@@ -34,7 +34,7 @@
             <span v-if="isDark">☀</span>
             <span v-else>🌙</span>
           </button>
-          <button @click="toggleMenu" aria-label="Toggle Menu">
+          <button @click="toggleMenu" :aria-expanded="menuOpen" aria-label="Toggle Menu" aria-controls="mobile-menu">
             <svg
               :class="[
                 'w-7 h-7 transition-transform duration-300',
@@ -86,6 +86,7 @@
       <transition name="fade">
         <div
           v-if="menuOpen"
+          id="mobile-menu"
           class="md:hidden px-6 pb-6 pt-4 bg-white dark:bg-gray-900 shadow-md rounded-b-lg z-50"
         >
           <ul class="flex flex-col space-y-4 text-gray-800 dark:text-gray-200">
@@ -159,6 +160,12 @@ function handleScroll() {
   if (!found) activeSection.value = ''
 }
 
+function handleKeydown(e) {
+  if (e.key === 'Escape' && menuOpen.value) {
+    menuOpen.value = false
+  }
+}
+
 onMounted(() => {
   const theme = localStorage.getItem('theme')
   if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
@@ -167,11 +174,13 @@ onMounted(() => {
   }
 
   window.addEventListener('scroll', handleScroll)
+  window.addEventListener('keydown', handleKeydown)
   handleScroll()
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('scroll', handleScroll)
+  window.removeEventListener('keydown', handleKeydown)
 })
 </script>
 

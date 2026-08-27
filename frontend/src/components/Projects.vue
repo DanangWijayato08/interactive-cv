@@ -5,30 +5,10 @@ import SectionTitle from './SectionTitle.vue'
 
 const projects = ref([])
 const isLoading = ref(true)
-const visibleItems = ref([]) // Untuk efek animasi scroll
 
 const API_URL = import.meta.env.PROD
   ? '/api/projects'
   : 'http://localhost:3000/api/projects'
-
-// Observer untuk scroll-into-view animation
-function observeVisibility(index) {
-  return (el) => {
-    if (!el) return
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            visibleItems.value[index] = true
-            observer.unobserve(el)
-          }
-        })
-      },
-      { threshold: 0.1 }
-    )
-    observer.observe(el)
-  }
-}
 
 onMounted(async () => {
   try {
@@ -108,6 +88,7 @@ onMounted(async () => {
             <a
               :href="project.link"
               target="_blank"
+              rel="noopener noreferrer"
               class="inline-block text-blue-600 dark:text-blue-400 hover:underline hover:text-blue-700 dark:hover:text-blue-300 font-semibold transition-colors mt-auto"
             >
               🔗 Lihat Proyek

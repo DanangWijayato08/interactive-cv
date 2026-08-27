@@ -6,7 +6,7 @@ import { Github, Instagram, Facebook, Mail } from 'lucide-vue-next'
 <template>
   <footer
     id="kontak"
-    class="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white py-16 transition-colors duration-500"
+    class="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-white py-16 transition-colors duration-500 scroll-mt-28"
   >
     <div class="container mx-auto px-4 sm:px-6">
       <SectionTitle title="Kontak" color="text-white" />
@@ -24,7 +24,7 @@ import { Github, Instagram, Facebook, Mail } from 'lucide-vue-next'
             Jetis, RT01 RW25, Sendangmulyo, Minggir, Sleman, Yogyakarta 55562
           </p>
           <p class="mb-2 flex flex-col sm:flex-row justify-center md:justify-start items-center gap-2 text-gray-300 text-sm">
-            <Mail class="w-5 h-5 animate-bounce" />
+            <Mail class="w-5 h-5" />
             <a
               href="mailto:wijayantodanang867@gmail.com"
               class="hover:text-blue-400 transition-colors"
@@ -35,12 +35,13 @@ import { Github, Instagram, Facebook, Mail } from 'lucide-vue-next'
         </div>
 
         <!-- Sosial Media -->
-        <div class="md:col-start-2 flex flex-col items-center md:items-center">
+        <div class="flex flex-col items-center">
           <h3 class="text-xl font-semibold mb-4">Sosial Media</h3>
           <div class="flex gap-6 justify-center">
             <a
-              href="https://github.com/DanangWijayato08"
+              href="https://github.com/DanangWijayanto08"
               target="_blank"
+              rel="noopener noreferrer"
               class="text-gray-300 hover:text-blue-400 transition-transform transform hover:scale-125"
               aria-label="GitHub"
             >
@@ -49,6 +50,7 @@ import { Github, Instagram, Facebook, Mail } from 'lucide-vue-next'
             <a
               href="https://www.instagram.com/danungg_/"
               target="_blank"
+              rel="noopener noreferrer"
               class="text-gray-300 hover:text-pink-500 transition-transform transform hover:scale-125"
               aria-label="Instagram"
             >
@@ -57,6 +59,7 @@ import { Github, Instagram, Facebook, Mail } from 'lucide-vue-next'
             <a
               href="https://www.facebook.com/danang.wijayanto.1865/"
               target="_blank"
+              rel="noopener noreferrer"
               class="text-gray-300 hover:text-blue-600 transition-transform transform hover:scale-125"
               aria-label="Facebook"
             >
@@ -76,7 +79,7 @@ import { Github, Instagram, Facebook, Mail } from 'lucide-vue-next'
 
       <!-- Copyright -->
       <div class="mt-12 border-t border-gray-700 pt-6 text-center text-xs text-gray-400">
-        &copy; 2025 Danang Wijayanto. All rights reserved.
+        &copy; {{ new Date().getFullYear() }} Danang Wijayanto. All rights reserved.
       </div>
     </div>
   </footer>

@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue';
 import axios from 'axios';
 import SectionTitle from './SectionTitle.vue';
 const educationHistory = ref([]);
+const isLoading = ref(true);
 const API_URL = import.meta.env.PROD ? '/api/education' : 'http://localhost:3000/api/education';
 onMounted(async () => {
   try {
@@ -10,6 +11,8 @@ onMounted(async () => {
     educationHistory.value = response.data;
   } catch (error) {
     console.error('Failed to fetch education data:', error);
+  } finally {
+    isLoading.value = false;
   }
 });
 </script>
@@ -59,7 +62,7 @@ onMounted(async () => {
                 <img
                   :src="item.image"
                   @error="event => event.target.src = '/default-school.png'"
-                  alt="Logo Institusi"
+                  :alt="`Logo ${item.institution}`"
                   class="fade-in-image w-14 h-14 rounded-full object-contain ring-2 ring-blue-300 dark:ring-blue-500 shrink-0"
                 />
 

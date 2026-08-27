@@ -42,7 +42,13 @@
         </div>
 
         <!-- Progress Bar -->
-        <div class="relative w-full h-2.5 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
+        <div class="relative w-full h-2.5 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden"
+          role="progressbar"
+          :aria-valuenow="skill.percent"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          :aria-label="`Keahlian ${skill.name}: ${skill.percent}%`"
+        >
           <div
             class="h-2.5 rounded-full transition-all duration-1000 ease-in-out"
             :class="{
