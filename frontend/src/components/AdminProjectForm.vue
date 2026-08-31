@@ -42,7 +42,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
 
 const emit = defineEmits(['saved']);
 const ADMIN_TOKEN = 'admin-secret-token';

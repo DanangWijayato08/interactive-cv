@@ -389,7 +389,7 @@
           <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">
             <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/50">
               <h3 class="font-semibold text-gray-800 dark:text-white">
-                {{ editingProfile ? '✏️ Edit Foto Profil' : '🖼️ Foto Profil' }}
+                🖼️ Foto Profil
               </h3>
             </div>
             <div class="p-6">
@@ -409,10 +409,7 @@
               </div>
               <div class="mt-4 flex gap-3">
                 <button @click="saveProfile" class="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white font-medium rounded-xl shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300">
-                  {{ editingProfile ? 'Update' : 'Simpan' }}
-                </button>
-                <button v-if="editingProfile" @click="cancelEditProfile" class="px-6 py-3 bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-300 font-medium rounded-xl transition-all duration-300">
-                  Batal
+                  Simpan Perubahan
                 </button>
               </div>
             </div>
@@ -444,6 +441,7 @@ const activeTab = ref('projects')
 const tabs = [
   { key: 'projects', label: 'Projects', icon: '💼', description: 'Kelola daftar proyek portofolio' },
   { key: 'skills', label: 'Skills', icon: '⚡', description: 'Kelola keahlian dan teknologi' },
+  { key: 'education', label: 'Education', icon: '🎓', description: 'Kelola riwayat pendidikan' },
   { key: 'profile', label: 'Profile', icon: '👤', description: 'Kelola foto profil' },
 ]
 const currentTab = computed(() => tabs.find(t => t.key === activeTab.value))
@@ -454,7 +452,6 @@ const skills = ref([])
 const education = ref([])
 const profile = ref({})
 const profileForm = ref({ image: '' })
-const editingProfile = ref(false)
 const uploadingProfile = ref(false)
 
 function getCount(key) {
@@ -640,18 +637,7 @@ async function saveProfile() {
     headers: { 'Content-Type': 'application/json', 'x-admin-token': ADMIN_TOKEN },
     body: JSON.stringify(body)
   })
-  cancelEditProfile()
   fetchData()
-}
-
-function startEditProfile() {
-  editingProfile.value = true
-  profileForm.value = { image: profile.value.image || '' }
-}
-
-function cancelEditProfile() {
-  editingProfile.value = false
-  profileForm.value = { image: '' }
 }
 
 // ===== Education CRUD =====
