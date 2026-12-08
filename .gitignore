@@ -137,3 +137,11 @@ dist
 # Vite logs files
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# Self-hosted persistent CMS data (agar tidak konflik/tertimpa saat git pull)
+backend/.env
+backend/data.json
+backend/data.json.tmp
+backend/uploads/*
+!backend/uploads/.gitkeep
+

@@ -11,9 +11,7 @@ let intervalId = null
 
 const profileImage = ref(myPhotoFallback)
 
-const API_URL = import.meta.env.PROD
-  ? '/api/profile'
-  : 'http://localhost:3000/api/profile'
+const API_URL = '/api/profile'
 
 onMounted(async () => {
   intervalId = setInterval(() => {

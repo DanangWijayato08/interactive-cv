@@ -1,5 +1,100 @@
 <template>
-  <div class="min-h-screen flex bg-gray-50 dark:bg-gray-950 text-gray-800 dark:text-gray-200 transition-colors duration-500">
+  <!-- Checking Session Loader -->
+  <div
+    v-if="checkingAuth"
+    class="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950 text-gray-800 dark:text-gray-200 transition-colors duration-500"
+  >
+    <div class="flex flex-col items-center gap-3">
+      <div class="w-10 h-10 border-4 border-blue-500/30 border-t-blue-500 rounded-full animate-spin"></div>
+      <p class="text-sm text-gray-500 dark:text-gray-400">Memverifikasi sesi admin...</p>
+    </div>
+  </div>
+
+  <!-- Admin Login Gate -->
+  <div
+    v-else-if="!isAuthenticated"
+    class="min-h-screen flex items-center justify-center p-6 bg-gradient-to-br from-gray-50 via-blue-50/40 to-gray-100 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 text-gray-800 dark:text-gray-200 transition-colors duration-500"
+  >
+    <div class="w-full max-w-md bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+      <div class="px-8 pt-8 pb-6 text-center border-b border-gray-100 dark:border-gray-800">
+        <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center text-white text-2xl shadow-lg shadow-blue-500/25">
+          🔐
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-blue-600 via-purple-500 to-pink-500 text-transparent bg-clip-text">
+          Admin Panel Login
+        </h1>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1.5">
+          Masukkan Admin Token untuk mengelola konten portofolio
+        </p>
+      </div>
+
+      <form @submit.prevent="handleLogin" class="p-8 space-y-5">
+        <div>
+          <label
+            for="admin-token-input"
+            class="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2"
+          >
+            Admin Token
+          </label>
+          <div class="relative">
+            <input
+              id="admin-token-input"
+              v-model="loginToken"
+              :type="showToken ? 'text' : 'password'"
+              required
+              autocomplete="current-password"
+              placeholder="Masukkan token admin..."
+              class="w-full pl-4 pr-12 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
+            />
+            <button
+              type="button"
+              @click="showToken = !showToken"
+              :aria-label="showToken ? 'Sembunyikan token' : 'Tampilkan token'"
+              class="absolute inset-y-0 right-0 px-3.5 flex items-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition"
+            >
+              <EyeOff v-if="showToken" class="w-5 h-5" />
+              <Eye v-else class="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
+        <div
+          v-if="authError"
+          role="alert"
+          class="px-4 py-3 rounded-xl text-sm bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800/50"
+        >
+          {{ authError }}
+        </div>
+
+        <button
+          type="submit"
+          :disabled="loggingIn || !loginToken.trim()"
+          class="w-full py-3 px-6 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold rounded-xl shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300"
+        >
+          {{ loggingIn ? 'Memverifikasi...' : 'Masuk ke Dashboard' }}
+        </button>
+
+        <div class="pt-2 flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+          <a href="/" class="hover:text-blue-600 dark:hover:text-blue-400 transition">
+            ← Kembali ke Website
+          </a>
+          <button
+            type="button"
+            @click="toggleDarkMode"
+            class="hover:text-blue-600 dark:hover:text-blue-400 transition"
+          >
+            {{ isDark ? '☀️ Mode Terang' : '🌙 Mode Gelap' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Authenticated Admin Dashboard -->
+  <div
+    v-else
+    class="min-h-screen flex bg-gray-50 dark:bg-gray-950 text-gray-800 dark:text-gray-200 transition-colors duration-500"
+  >
     <!-- Sidebar -->
     <aside
       :class="[
@@ -51,7 +146,7 @@
       </nav>
 
       <!-- Sidebar Footer -->
-      <div class="px-4 py-4 border-t border-gray-700/50">
+      <div class="px-4 py-4 border-t border-gray-700/50 space-y-1">
         <a
           href="/"
           class="flex items-center gap-2 px-4 py-3 rounded-xl text-sm text-gray-400 hover:text-white hover:bg-white/5 transition-all duration-200"
@@ -61,10 +156,17 @@
         </a>
         <button
           @click="toggleDarkMode"
-          class="w-full flex items-center gap-2 px-4 py-3 rounded-xl text-sm text-gray-400 hover:text-white hover:bg-white/5 transition-all duration-200 mt-1"
+          class="w-full flex items-center gap-2 px-4 py-3 rounded-xl text-sm text-gray-400 hover:text-white hover:bg-white/5 transition-all duration-200"
         >
           <span>{{ isDark ? '☀️' : '🌙' }}</span>
           {{ isDark ? 'Mode Terang' : 'Mode Gelap' }}
+        </button>
+        <button
+          @click="handleLogout"
+          class="w-full flex items-center gap-2 px-4 py-3 rounded-xl text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-all duration-200"
+        >
+          <LogOut class="w-4 h-4" />
+          Logout
         </button>
       </div>
     </aside>
@@ -103,6 +205,13 @@
             <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
             Online
           </span>
+          <button
+            @click="handleLogout"
+            class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/40 transition"
+          >
+            <LogOut class="w-3.5 h-3.5" />
+            Logout
+          </button>
         </div>
       </header>
 
@@ -140,7 +249,7 @@
                         {{ uploadingProject ? 'Mengupload...' : 'Klik untuk upload gambar' }}
                       </p>
                     </div>
-                    <input type="file" class="hidden" accept="image/*" @change="e => handleImageUpload(e, 'project')" :disabled="uploadingProject" />
+                    <input type="file" class="hidden" accept="image/jpeg,image/png,image/webp,image/gif" @change="e => handleImageUpload(e, 'project')" :disabled="uploadingProject" />
                   </label>
                   <!-- URL fallback -->
                   <input v-model="projectForm.image" type="text" placeholder="atau ketik URL gambar..."
@@ -244,7 +353,7 @@
                         {{ uploadingSkill ? 'Mengupload...' : 'Upload ikon' }}
                       </p>
                     </div>
-                    <input type="file" class="hidden" accept="image/*" @change="e => handleImageUpload(e, 'skill')" :disabled="uploadingSkill" />
+                    <input type="file" class="hidden" accept="image/jpeg,image/png,image/webp,image/gif" @change="e => handleImageUpload(e, 'skill')" :disabled="uploadingSkill" />
                   </label>
                   <input v-model="skillForm.image" type="text" placeholder="atau ketik URL..."
                     class="w-full px-4 py-2 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition" />
@@ -335,7 +444,7 @@
                         {{ uploadingEducation ? 'Mengupload...' : 'Upload logo' }}
                       </p>
                     </div>
-                    <input type="file" class="hidden" accept="image/*" @change="e => handleImageUpload(e, 'education')" :disabled="uploadingEducation" />
+                    <input type="file" class="hidden" accept="image/jpeg,image/png,image/webp,image/gif" @change="e => handleImageUpload(e, 'education')" :disabled="uploadingEducation" />
                   </label>
                   <input v-model="educationForm.image" type="text" placeholder="atau ketik URL..."
                     class="w-full px-4 py-2 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition" />
@@ -402,7 +511,7 @@
                       {{ uploadingProfile ? 'Mengupload...' : 'Klik untuk upload foto' }}
                     </p>
                   </div>
-                  <input type="file" class="hidden" accept="image/*" @change="e => handleImageUpload(e, 'profile')" :disabled="uploadingProfile" />
+                  <input type="file" class="hidden" accept="image/jpeg,image/png,image/webp,image/gif" @change="e => handleImageUpload(e, 'profile')" :disabled="uploadingProfile" />
                 </label>
                 <input v-model="profileForm.image" type="text" placeholder="atau ketik URL foto..."
                   class="w-full px-4 py-2 text-sm rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition" />
@@ -422,11 +531,59 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { Eye, EyeOff, LogOut } from 'lucide-vue-next'
+import api, {
+  getAdminToken,
+  setAdminToken,
+  clearAdminToken,
+  setUnauthorizedHandler,
+  verifyAdminToken,
+} from '@/lib/api'
 
-const ADMIN_TOKEN = 'admin-secret-token'
-const API_BASE = ''
+// ===== Auth State =====
+const checkingAuth = ref(true)
+const isAuthenticated = ref(false)
+const loginToken = ref('')
+const showToken = ref(false)
+const loggingIn = ref(false)
+const authError = ref('')
 
-// Sidebar
+async function handleLogin() {
+  const token = loginToken.value.trim()
+  if (!token) return
+  loggingIn.value = true
+  authError.value = ''
+  try {
+    await verifyAdminToken(token)
+    setAdminToken(token)
+    isAuthenticated.value = true
+    loginToken.value = ''
+    showToken.value = false
+    await fetchData()
+  } catch (err) {
+    const status = err?.response?.status
+    if (status === 401) {
+      authError.value = 'Token admin salah atau tidak valid.'
+    } else if (status === 429) {
+      authError.value = err?.response?.data?.error || 'Terlalu banyak percobaan login. Coba lagi nanti.'
+    } else {
+      authError.value = 'Gagal terhubung ke server. Pastikan backend berjalan.'
+    }
+  } finally {
+    loggingIn.value = false
+  }
+}
+
+function handleLogout() {
+  clearAdminToken()
+  isAuthenticated.value = false
+  loginToken.value = ''
+  showToken.value = false
+  authError.value = ''
+  sidebarOpen.value = false
+}
+
+// ===== Sidebar & Theme =====
 const sidebarOpen = ref(false)
 const isDark = ref(false)
 
@@ -436,7 +593,7 @@ function toggleDarkMode() {
   localStorage.setItem('theme', isDark.value ? 'dark' : 'light')
 }
 
-// Tabs
+// ===== Tabs =====
 const activeTab = ref('projects')
 const tabs = [
   { key: 'projects', label: 'Projects', icon: '💼', description: 'Kelola daftar proyek portofolio' },
@@ -446,7 +603,7 @@ const tabs = [
 ]
 const currentTab = computed(() => tabs.find(t => t.key === activeTab.value))
 
-// Data
+// ===== Data =====
 const projects = ref([])
 const skills = ref([])
 const education = ref([])
@@ -461,18 +618,18 @@ function getCount(key) {
   return 0
 }
 
-// Fetch
+// ===== Fetch =====
 async function fetchData() {
   const [projRes, skillRes, eduRes, profileRes] = await Promise.all([
-    fetch(`${API_BASE}/api/projects`),
-    fetch(`${API_BASE}/api/skills`),
-    fetch(`${API_BASE}/api/education`),
-    fetch(`${API_BASE}/api/profile`)
+    api.get('/api/projects'),
+    api.get('/api/skills'),
+    api.get('/api/education'),
+    api.get('/api/profile'),
   ])
-  projects.value = await projRes.json()
-  skills.value = await skillRes.json()
-  education.value = await eduRes.json()
-  profile.value = await profileRes.json()
+  projects.value = projRes.data
+  skills.value = skillRes.data
+  education.value = eduRes.data
+  profile.value = profileRes.data
   if (profile.value && profile.value.image) {
     profileForm.value.image = profile.value.image
   }
@@ -487,8 +644,8 @@ async function handleImageUpload(event, target) {
   const file = event.target.files[0]
   if (!file) return
 
-  // If file is larger than 1 MB, compress it client‑side to reduce upload time
-  const MAX_SIZE = 1 * 1024 * 1024 // 1 MB
+  // If file is larger than 1 MB, compress it client-side to reduce upload time
+  const MAX_SIZE = 1 * 1024 * 1024 // 1 MB
   let uploadFile = file
   if (file.size > MAX_SIZE) {
     try {
@@ -501,23 +658,13 @@ async function handleImageUpload(event, target) {
   const formData = new FormData()
   formData.append('image', uploadFile)
 
-  // Set uploading state
   if (target === 'project') uploadingProject.value = true
   else if (target === 'skill') uploadingSkill.value = true
   else if (target === 'education') uploadingEducation.value = true
   else if (target === 'profile') uploadingProfile.value = true
 
   try {
-    const res = await fetch(`${API_BASE}/api/upload`, {
-      method: 'POST',
-      headers: { 'x-admin-token': ADMIN_TOKEN },
-      body: formData
-    })
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}))
-      throw new Error(errData.error || `HTTP ${res.status}`)
-    }
-    const data = await res.json()
+    const { data } = await api.post('/api/upload', formData)
     if (data.url) {
       if (target === 'project') projectForm.value.image = data.url
       else if (target === 'skill') skillForm.value.image = data.url
@@ -526,13 +673,13 @@ async function handleImageUpload(event, target) {
     }
   } catch (err) {
     console.error('Upload gagal:', err)
-    alert('Gagal mengupload gambar: ' + err.message)
+    const message = err?.response?.data?.error || err.message || 'Upload gagal'
+    alert('Gagal mengupload gambar: ' + message)
   } finally {
     uploadingProject.value = false
     uploadingSkill.value = false
     uploadingEducation.value = false
     uploadingProfile.value = false
-    // Reset file input
     event.target.value = ''
   }
 }
@@ -543,6 +690,7 @@ function compressImage(file) {
     const img = new Image()
     const url = URL.createObjectURL(file)
     img.onload = () => {
+      URL.revokeObjectURL(url)
       const maxDim = 1200
       let { width, height } = img
       if (width > maxDim || height > maxDim) {
@@ -564,7 +712,10 @@ function compressImage(file) {
         0.8
       )
     }
-    img.onerror = e => reject(e)
+    img.onerror = e => {
+      URL.revokeObjectURL(url)
+      reject(e)
+    }
     img.src = url
   })
 }
@@ -577,12 +728,12 @@ const editingProject = ref(null)
 async function saveProject() {
   const body = { ...projectForm.value, tech: projectTechString.value.split(',').map(t => t.trim()).filter(Boolean) }
   if (editingProject.value) {
-    await fetch(`${API_BASE}/api/projects/${editingProject.value}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'x-admin-token': ADMIN_TOKEN }, body: JSON.stringify(body) })
+    await api.put(`/api/projects/${editingProject.value}`, body)
   } else {
-    await fetch(`${API_BASE}/api/projects`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-token': ADMIN_TOKEN }, body: JSON.stringify(body) })
+    await api.post('/api/projects', body)
   }
   cancelEditProject()
-  fetchData()
+  await fetchData()
 }
 function startEditProject(proj) {
   editingProject.value = proj.id
@@ -596,8 +747,8 @@ function cancelEditProject() {
 }
 async function deleteProject(id) {
   if (!confirm('Yakin ingin menghapus project ini?')) return
-  await fetch(`${API_BASE}/api/projects/${id}`, { method: 'DELETE', headers: { 'x-admin-token': ADMIN_TOKEN } })
-  fetchData()
+  await api.delete(`/api/projects/${id}`)
+  await fetchData()
 }
 
 // ===== Skills CRUD =====
@@ -606,12 +757,12 @@ const editingSkill = ref(null)
 
 async function saveSkill() {
   if (editingSkill.value) {
-    await fetch(`${API_BASE}/api/skills/${editingSkill.value}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'x-admin-token': ADMIN_TOKEN }, body: JSON.stringify(skillForm.value) })
+    await api.put(`/api/skills/${editingSkill.value}`, skillForm.value)
   } else {
-    await fetch(`${API_BASE}/api/skills`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-token': ADMIN_TOKEN }, body: JSON.stringify(skillForm.value) })
+    await api.post('/api/skills', skillForm.value)
   }
   cancelEditSkill()
-  fetchData()
+  await fetchData()
 }
 function startEditSkill(skill) {
   editingSkill.value = skill.id
@@ -623,21 +774,14 @@ function cancelEditSkill() {
 }
 async function deleteSkill(id) {
   if (!confirm('Yakin ingin menghapus skill ini?')) return
-  await fetch(`${API_BASE}/api/skills/${id}`, { method: 'DELETE', headers: { 'x-admin-token': ADMIN_TOKEN } })
-  fetchData()
+  await api.delete(`/api/skills/${id}`)
+  await fetchData()
 }
 
-// ===== Profile state
-
-// Save profile (PUT)
+// ===== Profile =====
 async function saveProfile() {
-  const body = { image: profileForm.value.image }
-  await fetch(`${API_BASE}/api/profile`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', 'x-admin-token': ADMIN_TOKEN },
-    body: JSON.stringify(body)
-  })
-  fetchData()
+  await api.put('/api/profile', { image: profileForm.value.image })
+  await fetchData()
 }
 
 // ===== Education CRUD =====
@@ -646,12 +790,12 @@ const editingEducation = ref(null)
 
 async function saveEducation() {
   if (editingEducation.value) {
-    await fetch(`${API_BASE}/api/education/${editingEducation.value}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'x-admin-token': ADMIN_TOKEN }, body: JSON.stringify(educationForm.value) })
+    await api.put(`/api/education/${editingEducation.value}`, educationForm.value)
   } else {
-    await fetch(`${API_BASE}/api/education`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-token': ADMIN_TOKEN }, body: JSON.stringify(educationForm.value) })
+    await api.post('/api/education', educationForm.value)
   }
   cancelEditEducation()
-  fetchData()
+  await fetchData()
 }
 function startEditEducation(ed) {
   editingEducation.value = ed.id
@@ -663,17 +807,34 @@ function cancelEditEducation() {
 }
 async function deleteEducation(id) {
   if (!confirm('Yakin ingin menghapus data pendidikan ini?')) return
-  await fetch(`${API_BASE}/api/education/${id}`, { method: 'DELETE', headers: { 'x-admin-token': ADMIN_TOKEN } })
-  fetchData()
+  await api.delete(`/api/education/${id}`)
+  await fetchData()
 }
 
-onMounted(() => {
+onMounted(async () => {
   const theme = localStorage.getItem('theme')
   if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
     isDark.value = true
     document.documentElement.classList.add('dark')
   }
-  fetchData()
+
+  setUnauthorizedHandler(() => {
+    isAuthenticated.value = false
+    authError.value = 'Sesi admin berakhir atau token tidak valid. Silakan login kembali.'
+  })
+
+  const savedToken = getAdminToken()
+  if (savedToken) {
+    try {
+      await verifyAdminToken(savedToken)
+      isAuthenticated.value = true
+      await fetchData()
+    } catch {
+      clearAdminToken()
+      isAuthenticated.value = false
+    }
+  }
+  checkingAuth.value = false
 })
 </script>
 
